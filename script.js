@@ -694,13 +694,206 @@ function bindTableActions() {
     });
 }
 
+// Render Revenue page with INR conversion
+function renderRevenue() {
+    const totalRevenue = fees.filter(fee => fee.paid).reduce((sum, fee) => sum + fee.amount, 0);
+    const totalRevenueINR = Math.round(totalRevenue * 82); // USD to INR conversion
+    const thisMonthRevenue = fees.filter(fee => fee.paid && fee.month === 'April' && fee.year === 2026).reduce((sum, fee) => sum + fee.amount, 0);
+    const thisMonthRevenueINR = Math.round(thisMonthRevenue * 82);
+    const avgFee = fees.length > 0 ? Math.round(fees.reduce((sum, fee) => sum + fee.amount, 0) / fees.length * 82) : 0;
+    const pendingRevenue = fees.filter(fee => !fee.paid).reduce((sum, fee) => sum + fee.amount, 0);
+    const pendingRevenueINR = Math.round(pendingRevenue * 82);
+    
+    document.getElementById('totalRevenue').textContent = totalRevenueINR.toLocaleString();
+    document.getElementById('thisMonthRevenue').textContent = thisMonthRevenueINR.toLocaleString();
+    document.getElementById('avgFee').textContent = avgFee.toLocaleString();
+    document.getElementById('pendingRevenue').textContent = pendingRevenueINR.toLocaleString();
+    
+    // Revenue chart
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const monthlyRevenue = months.map((_, idx) => {
+        const total = fees.filter(fee => fee.paid && new Date(`${fee.month} 1, ${fee.year}`).getMonth() === idx).reduce((sum, fee) => sum + fee.amount, 0);
+        return Math.round(total * 82);
+    });
+    
+    const ctx = document.getElementById('revenuChart');
+    if (window.revenueChart) {
+        window.revenueChart.data.datasets[0].data = monthlyRevenue;
+        window.revenueChart.update();
+    } else {
+        window.revenueChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: months,
+                datasets: [{
+                    label: 'Revenue (₹)',
+                    data: monthlyRevenue,
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { labels: { color: settings.darkMode ? '#e2e8f0' : '#0f172a' } }
+                },
+                scales: {
+                    y: { ticks: { color: settings.darkMode ? '#cbd5e1' : '#475569' }, beginAtZero: true },
+                    x: { ticks: { color: settings.darkMode ? '#cbd5e1' : '#475569' } }
+                }
+            }
+        });
+    }
+    
+    // Top revenue students
+    const topStudents = document.getElementById('topStudentsRevenue');
+    topStudents.innerHTML = '';
+    const studentRevenue = {};
+    fees.filter(fee => fee.paid).forEach(fee => {
+        if (!studentRevenue[fee.studentId]) studentRevenue[fee.studentId] = 0;
+        studentRevenue[fee.studentId] += fee.amount * 82;
+    });
+    
+    Object.entries(studentRevenue)
+        .sort(([, a], [, b]) => b - a)
+        .slice(0, 5)
+        .forEach(([studentId, revenue]) => {
+            const student = students.find(s => s.id === studentId);
+            const item = document.createElement('div');
+            item.className = 'flex items-center justify-between rounded-2xl bg-white p-3 dark:bg-slate-900';
+            item.innerHTML = `
+                <div>
+                    <p class="font-semibold">${student.name}</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">${student.group}</p>
+                </div>
+                <p class="font-semibold text-green-600 dark:text-green-400">₹${Math.round(revenue).toLocaleString()}</p>
+            `;
+            topStudents.appendChild(item);
+        });
+}
+
+// Render Monthly Fee page
+function renderMonthlyFee() {
+    const aprilFees = fees.filter(fee => fee.month === 'April' && fee.year === 2026);
+    const collectedFees = aprilFees.filter(fee => fee.paid).reduce((sum, fee) => sum + fee.amount, 0);
+    const targetFees = aprilFees.reduce((sum, fee) => sum + fee.target, 0);
+    const collectionRate = targetFees > 0 ? Math.round((collectedFees / targetFees) * 100) : 0;
+    const pendingPayments = aprilFees.filter(fee => !fee.paid).length;
+    const targetVsActual = targetFees > 0 ? Math.round((collectedFees / targetFees) * 100) : 0;
+    
+    document.getElementById('collectionRate').textContent = collectionRate;
+    document.getElementById('pendingPayments').textContent = pendingPayments;
+    document.getElementById('targetVsActual').textContent = targetVsActual;
+    
+    // Monthly Fee Table
+    const tbody = document.getElementById('monthlyFeeTable');
+    tbody.innerHTML = '';
+    aprilFees.forEach(fee => {
+        const student = students.find(s => s.id === fee.studentId);
+        const statusClass = fee.paid ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-200' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-200';
+        const collectionPct = fee.amount > 0 ? Math.round((fee.amount / fee.target) * 100) : 0;
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td class="px-4 py-4">${student.name}</td>
+            <td class="px-4 py-4">$${fee.target}</td>
+            <td class="px-4 py-4">$${fee.amount}</td>
+            <td class="px-4 py-4"><span class="inline-flex rounded-full px-3 py-1 text-xs font-semibold ${statusClass}">${fee.paid ? '✓ Paid' : '⏳ Pending'}</span></td>
+            <td class="px-4 py-4"><span class="inline-flex items-center justify-center rounded-full h-8 w-8 ${collectionPct >= 100 ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/40'}">${collectionPct}%</span></td>
+        `;
+        tbody.appendChild(row);
+    });
+}
+
+// Render Appointment Trends page
+function renderAppointmentTrends() {
+    const totalBookings = appointments.length;
+    const thisMonthBookings = appointments.filter(apt => new Date(apt.date).getMonth() === 3).length; // April = month 3
+    const avgPerDay = Math.round(totalBookings / 30); // assuming 30 day month
+    
+    document.getElementById('trendTotalBookings').textContent = totalBookings;
+    document.getElementById('trendThisMonth').textContent = thisMonthBookings;
+    document.getElementById('trendAvgPerDay').textContent = avgPerDay;
+    
+    // Appointment trends chart (last 12 months)
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const monthlyAppointments = months.map((_, idx) => appointments.filter(apt => new Date(apt.date).getMonth() === idx).length);
+    
+    const ctx = document.getElementById('trendChart');
+    if (window.trendChart) {
+        window.trendChart.data.datasets[0].data = monthlyAppointments;
+        window.trendChart.update();
+    } else {
+        window.trendChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: months,
+                datasets: [{
+                    label: 'Appointments',
+                    data: monthlyAppointments,
+                    backgroundColor: '#a78bfa',
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { labels: { color: settings.darkMode ? '#e2e8f0' : '#0f172a' } }
+                },
+                scales: {
+                    y: { ticks: { color: settings.darkMode ? '#cbd5e1' : '#475569' }, beginAtZero: true },
+                    x: { ticks: { color: settings.darkMode ? '#cbd5e1' : '#475569' } }
+                }
+            }
+        });
+    }
+    
+    // Most booked teachers
+    const mostBooked = document.getElementById('mostBookedTeachers');
+    mostBooked.innerHTML = '';
+    const teacherBookings = {};
+    appointments.forEach(apt => {
+        if (!teacherBookings[apt.teacherId]) teacherBookings[apt.teacherId] = 0;
+        teacherBookings[apt.teacherId]++;
+    });
+    
+    Object.entries(teacherBookings)
+        .sort(([, a], [, b]) => b - a)
+        .slice(0, 5)
+        .forEach(([teacherId, count]) => {
+            const teacher = teachers.find(t => t.id === teacherId);
+            const item = document.createElement('div');
+            item.className = 'flex items-center justify-between rounded-2xl bg-white p-3 dark:bg-slate-900';
+            item.innerHTML = `
+                <div>
+                    <p class="font-semibold">${teacher.name}</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">${teacher.subject}</p>
+                </div>
+                <p class="font-semibold text-blue-600 dark:text-blue-400">${count} bookings</p>
+            `;
+            mostBooked.appendChild(item);
+        });
+}
+
 // Button hover text effect
 function addButtonHoverEffect() {
     const buttons = document.querySelectorAll('button');
     buttons.forEach(button => {
+        const bgColor = window.getComputedStyle(button).backgroundColor;
         const originalColor = window.getComputedStyle(button).color;
+        
+        // Check if button has white/light background
+        const isWhiteButton = bgColor.includes('rgb(255, 255, 255)') || 
+                             button.classList.toString().includes('bg-white') ||
+                             button.textContent.trim() === 'Add teacher' ||
+                             button.textContent.trim() === 'Track fees' ||
+                             button.textContent.trim() === 'Edit' ||
+                             button.textContent.trim() === 'Delete' ||
+                             button.textContent.trim() === 'Toggle';
+        
         button.addEventListener('mouseenter', function() {
-            this.style.color = 'white';
+            this.style.color = isWhiteButton ? '#1e293b' : 'white'; // slate-900 for white buttons, white for colored
         });
         button.addEventListener('mouseleave', function() {
             this.style.color = originalColor;
@@ -746,6 +939,9 @@ function init() {
     renderFees();
     renderAppointments();
     renderLetterOptions();
+    renderRevenue();
+    renderMonthlyFee();
+    renderAppointmentTrends();
     bindTableActions();
     addButtonHoverEffect();
 
@@ -754,11 +950,23 @@ function init() {
         button.addEventListener('click', () => showPage(button.dataset.page));
     });
 
+    // Quick Actions buttons
+    const quickBookAppointment = document.getElementById('quickBookAppointment');
+    const quickAddTeacher = document.getElementById('quickAddTeacher');
+    const quickTrackFees = document.getElementById('quickTrackFees');
+    
+    if (quickBookAppointment) quickBookAppointment.addEventListener('click', () => showPage('appointments'));
+    if (quickAddTeacher) quickAddTeacher.addEventListener('click', () => showPage('teachers'));
+    if (quickTrackFees) quickTrackFees.addEventListener('click', () => showPage('fees'));
+
     themeToggle.addEventListener('click', () => {
         settings.darkMode = !settings.darkMode;
         applyDarkMode();
         renderDashboard();
         renderFeeChart();
+        renderRevenue();
+        renderMonthlyFee();
+        renderAppointmentTrends();
     });
 
     closeModal.addEventListener('click', closeModalDialog);

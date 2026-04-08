@@ -52,6 +52,10 @@
                     <button class="nav-btn w-full rounded-2xl px-4 py-3 text-left transition hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800" data-page="students">Students</button>
                     <button class="nav-btn w-full rounded-2xl px-4 py-3 text-left transition hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800" data-page="fees">Fees</button>
                     <button class="nav-btn w-full rounded-2xl px-4 py-3 text-left transition hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800" data-page="letter">Appointment Letter</button>
+                    <hr class="my-2 border-slate-200 dark:border-slate-700">
+                    <button class="nav-btn w-full rounded-2xl px-4 py-3 text-left transition hover:bg-emerald-100 hover:text-slate-900 dark:hover:bg-emerald-900/30" data-page="revenue">Revenue (₹)</button>
+                    <button class="nav-btn w-full rounded-2xl px-4 py-3 text-left transition hover:bg-blue-100 hover:text-slate-900 dark:hover:bg-blue-900/30" data-page="monthlyFee">Monthly Fee</button>
+                    <button class="nav-btn w-full rounded-2xl px-4 py-3 text-left transition hover:bg-purple-100 hover:text-slate-900 dark:hover:bg-purple-900/30" data-page="appointmentTrends">Trends</button>
                 </nav>
             </aside>
 
@@ -110,9 +114,9 @@
                             <div class="rounded-3xl border border-slate-200 bg-slate-50 p-6 shadow-soft dark:border-slate-700 dark:bg-slate-950/50">
                                 <h3 class="text-lg font-semibold">Quick actions</h3>
                                 <div class="mt-5 grid gap-3">
-                                    <button data-page="appointments" class="rounded-2xl bg-indigo-600 px-4 py-3 text-white transition hover:bg-indigo-700">Book appointment</button>
-                                    <button data-page="teachers" class="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-slate-900 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800">Add teacher</button>
-                                    <button data-page="fees" class="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-slate-900 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800">Track fees</button>
+                                    <button id="quickBookAppointment" data-page="appointments" class="rounded-2xl bg-indigo-600 px-4 py-3 text-white transition hover:bg-indigo-700">Book appointment</button>
+                                    <button id="quickAddTeacher" data-page="teachers" class="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-slate-900 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800">Add teacher</button>
+                                    <button id="quickTrackFees" data-page="fees" class="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-slate-900 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800">Track fees</button>
                                 </div>
                             </div>
                         </div>
@@ -260,6 +264,124 @@
                         <div class="rounded-3xl border border-slate-200 bg-slate-50 p-6 shadow-soft dark:border-slate-700 dark:bg-slate-950/50">
                             <h3 class="text-lg font-semibold">Live Preview</h3>
                             <div id="letterPreview" class="mt-4 rounded-3xl bg-white p-6 text-sm leading-7 text-slate-800 shadow-sm dark:bg-slate-900 dark:text-slate-100"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="revenue" class="page-section hidden space-y-6 rounded-3xl border border-slate-200 bg-white/80 p-6 shadow-soft backdrop-blur dark:border-slate-700 dark:bg-slate-900/80">
+                    <div>
+                        <h2 class="text-2xl font-semibold">Revenue Dashboard</h2>
+                        <p class="mt-1 text-slate-500 dark:text-slate-400">Track total revenue in Indian Rupees with monthly breakdown and analytics.</p>
+                    </div>
+                    <div class="grid gap-4 xl:grid-cols-4">
+                        <div class="rounded-3xl border border-slate-200 bg-gradient-to-br from-green-50 to-emerald-50 p-6 dark:border-slate-700 dark:from-green-950/30 dark:to-emerald-950/30">
+                            <p class="text-sm uppercase tracking-[0.3em] text-slate-500 dark:text-slate-400">Total Revenue</p>
+                            <h2 class="mt-3 text-3xl font-semibold text-green-700 dark:text-green-400">₹<span id="totalRevenue">0</span></h2>
+                            <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">All time collected fees</p>
+                        </div>
+                        <div class="rounded-3xl border border-slate-200 bg-gradient-to-br from-blue-50 to-indigo-50 p-6 dark:border-slate-700 dark:from-blue-950/30 dark:to-indigo-950/30">
+                            <p class="text-sm uppercase tracking-[0.3em] text-slate-500 dark:text-slate-400">This Month</p>
+                            <h2 class="mt-3 text-3xl font-semibold text-blue-700 dark:text-blue-400">₹<span id="thisMonthRevenue">0</span></h2>
+                            <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">April 2026 revenue</p>
+                        </div>
+                        <div class="rounded-3xl border border-slate-200 bg-gradient-to-br from-purple-50 to-pink-50 p-6 dark:border-slate-700 dark:from-purple-950/30 dark:to-pink-950/30">
+                            <p class="text-sm uppercase tracking-[0.3em] text-slate-500 dark:text-slate-400">Avg Fee</p>
+                            <h2 class="mt-3 text-3xl font-semibold text-purple-700 dark:text-purple-400">₹<span id="avgFee">0</span></h2>
+                            <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Average per student</p>
+                        </div>
+                        <div class="rounded-3xl border border-slate-200 bg-gradient-to-br from-orange-50 to-red-50 p-6 dark:border-slate-700 dark:from-orange-950/30 dark:to-red-950/30">
+                            <p class="text-sm uppercase tracking-[0.3em] text-slate-500 dark:text-slate-400">Pending</p>
+                            <h2 class="mt-3 text-3xl font-semibold text-orange-700 dark:text-orange-400">₹<span id="pendingRevenue">0</span></h2>
+                            <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Unpaid fees due</p>
+                        </div>
+                    </div>
+                    <div class="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
+                        <div class="rounded-3xl border border-slate-200 bg-slate-50 p-6 dark:border-slate-700 dark:bg-slate-950/50">
+                            <h3 class="text-lg font-semibold">Monthly Revenue Breakdown</h3>
+                            <canvas id="revenuChart" class="mt-4 h-80 w-full"></canvas>
+                        </div>
+                        <div class="rounded-3xl border border-slate-200 bg-slate-50 p-6 dark:border-slate-700 dark:bg-slate-950/50">
+                            <h3 class="text-lg font-semibold mb-4">Top Revenue Students</h3>
+                            <div id="topStudentsRevenue" class="space-y-3"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="monthlyFee" class="page-section hidden space-y-6 rounded-3xl border border-slate-200 bg-white/80 p-6 shadow-soft backdrop-blur dark:border-slate-700 dark:bg-slate-900/80">
+                    <div>
+                        <h2 class="text-2xl font-semibold">Monthly Fee Tracker</h2>
+                        <p class="mt-1 text-slate-500 dark:text-slate-400">Detailed analysis of monthly fee collections and payment status.</p>
+                    </div>
+                    <div class="grid gap-4 xl:grid-cols-3">
+                        <div class="rounded-3xl border border-slate-200 bg-emerald-50 p-5 dark:border-slate-700 dark:bg-slate-950/50">
+                            <p class="text-sm uppercase tracking-[0.3em] text-slate-500 dark:text-slate-400">Collection Rate</p>
+                            <h2 class="mt-3 text-3xl font-semibold text-emerald-700 dark:text-emerald-400"><span id="collectionRate">0</span>%</h2>
+                            <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Fees collected this month</p>
+                        </div>
+                        <div class="rounded-3xl border border-slate-200 bg-amber-50 p-5 dark:border-slate-700 dark:bg-slate-950/50">
+                            <p class="text-sm uppercase tracking-[0.3em] text-slate-500 dark:text-slate-400">Pending Payments</p>
+                            <h2 class="mt-3 text-3xl font-semibold text-amber-700 dark:text-amber-400"><span id="pendingPayments">0</span></h2>
+                            <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Students with due payments</p>
+                        </div>
+                        <div class="rounded-3xl border border-slate-200 bg-indigo-50 p-5 dark:border-slate-700 dark:bg-slate-950/50">
+                            <p class="text-sm uppercase tracking-[0.3em] text-slate-500 dark:text-slate-400">Target vs Actual</p>
+                            <h2 class="mt-3 text-3xl font-semibold text-indigo-700 dark:text-indigo-400">
+                                <span id="targetVsActual">0</span>%
+                            </h2>
+                            <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Achievement rate</p>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto rounded-3xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-950/50">
+                        <table class="min-w-full divide-y divide-slate-200 text-left text-sm dark:divide-slate-700">
+                            <thead class="bg-slate-100 text-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                                <tr>
+                                    <th class="px-4 py-3">Student</th>
+                                    <th class="px-4 py-3">April Fee</th>
+                                    <th class="px-4 py-3">Paid Amount</th>
+                                    <th class="px-4 py-3">Status</th>
+                                    <th class="px-4 py-3">Collection %</th>
+                                </tr>
+                            </thead>
+                            <tbody id="monthlyFeeTable" class="divide-y divide-slate-200 dark:divide-slate-700"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section id="appointmentTrends" class="page-section hidden space-y-6 rounded-3xl border border-slate-200 bg-white/80 p-6 shadow-soft backdrop-blur dark:border-slate-700 dark:bg-slate-900/80">
+                    <div>
+                        <h2 class="text-2xl font-semibold">Appointment Trends</h2>
+                        <p class="mt-1 text-slate-500 dark:text-slate-400">Visual trends of appointments, bookings, and growth patterns.</p>
+                    </div>
+                    <div class="grid gap-4 xl:grid-cols-4">
+                        <div class="rounded-3xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-700 dark:bg-slate-950/50">
+                            <p class="text-sm uppercase tracking-[0.3em] text-slate-500 dark:text-slate-400">Total Bookings</p>
+                            <h2 class="mt-3 text-3xl font-semibold" id="trendTotalBookings">0</h2>
+                            <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">All time appointments</p>
+                        </div>
+                        <div class="rounded-3xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-700 dark:bg-slate-950/50">
+                            <p class="text-sm uppercase tracking-[0.3em] text-slate-500 dark:text-slate-400">This Month</p>
+                            <h2 class="mt-3 text-3xl font-semibold" id="trendThisMonth">0</h2>
+                            <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">April appointments</p>
+                        </div>
+                        <div class="rounded-3xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-700 dark:bg-slate-950/50">
+                            <p class="text-sm uppercase tracking-[0.3em] text-slate-500 dark:text-slate-400">Avg per Day</p>
+                            <h2 class="mt-3 text-3xl font-semibold" id="trendAvgPerDay">0</h2>
+                            <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Daily average</p>
+                        </div>
+                        <div class="rounded-3xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-700 dark:bg-slate-950/50">
+                            <p class="text-sm uppercase tracking-[0.3em] text-slate-500 dark:text-slate-400">Growth Rate</p>
+                            <h2 class="mt-3 text-3xl font-semibold text-green-600 dark:text-green-400">↑ 45%</h2>
+                            <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">vs last month</p>
+                        </div>
+                    </div>
+                    <div class="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
+                        <div class="rounded-3xl border border-slate-200 bg-slate-50 p-6 dark:border-slate-700 dark:bg-slate-950/50">
+                            <h3 class="text-lg font-semibold">Booking Trends (Last 12 Months)</h3>
+                            <canvas id="trendChart" class="mt-4 h-80 w-full"></canvas>
+                        </div>
+                        <div class="rounded-3xl border border-slate-200 bg-slate-50 p-6 dark:border-slate-700 dark:bg-slate-950/50">
+                            <h3 class="text-lg font-semibold mb-4">Most Booked Teachers</h3>
+                            <div id="mostBookedTeachers" class="space-y-3"></div>
                         </div>
                     </div>
                 </section>
